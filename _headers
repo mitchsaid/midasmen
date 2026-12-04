@@ -1,0 +1,11 @@
+# Cache settings, read automatically by Netlify and Cloudflare (see README)
+/index.html
+  Cache-Control: no-cache
+/
+  Cache-Control: no-cache
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/css/*
+  Cache-Control: public, max-age=86400
+/js/*
+  Cache-Control: public, max-age=86400
