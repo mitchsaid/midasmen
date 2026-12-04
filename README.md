@@ -1,22 +1,34 @@
 # Midas Men: promotional site
 
-A single static page: `index.html`, one stylesheet, one script and pre-optimised assets. It has no build step or dependencies, and every path is relative, so the folder can be uploaded to any static host (or into a CMS's static area) as-is.
+A single static page: `index.html`, one stylesheet, one script and pre-optimised assets. It has no build step or dependencies, and every path is relative. **Everything that goes online is in the `site/` folder**: upload or deploy that folder as-is. This README stays out of it, so it isn't published.
 
 ```
-index.html              the page, including all metadata and structured data
-css/site.css            all styles (16 KB)
-js/site.js              all behaviour, loaded with defer (5 KB, no libraries)
-assets/fonts/           self-hosted WOFF2 fonts, Latin subset (67 KB in total)
-assets/img/             responsive images in AVIF, WebP and JPEG, plus the social card
-assets/video/           hero background loop (WebM + MP4) and its poster frame
-assets/icons/           favicon, Apple touch icon, manifest icons
-site.webmanifest, robots.txt, sitemap.xml
+site/
+  index.html            the page, including all metadata and structured data
+  css/site.css          all styles (16 KB)
+  js/site.js            all behaviour, loaded with defer (5 KB, no libraries)
+  assets/fonts/         self-hosted WOFF2 fonts, Latin subset (67 KB in total)
+  assets/img/           responsive images in AVIF, WebP and JPEG, plus the social card
+  assets/video/         hero background loop (WebM + MP4) and its poster frame
+  assets/icons/         favicon, Apple touch icon, manifest icons
+  manifest.json, robots.txt, sitemap.xml
 ```
+
+## Hosting on Wix (Wix Headless)
+
+midasmen.com is already on Wix, so the simplest route is to replace the Wix editor site with this one. The domain, plan and Wix visitor stats stay as they are, and DNS doesn't change.
+
+1. Zip the `site` folder (or drag the folder itself) and upload it at wix.com/headless/drop, signed in to the Wix account that owns midasmen.com. The whole site is under 3 MB; Wix's limit is 20 MB, and every file type used here is on Wix's accepted list.
+2. Check the preview on the temporary Wix address.
+3. Connect the upload to the existing midasmen.com site/domain, following Wix's prompts ("Move an existing Wix site to a Wix-hosted frontend" in Wix's docs).
+4. In the Wix dashboard, review **SEO settings**. Wix adds its dashboard SEO tags, favicon, analytics and cookie banner to uploaded sites. Either match the dashboard SEO title and description to the page or clear them, so they don't override the tags in `index.html`. Turn off the current "hide from search engines" (noindex) setting when you're ready to launch.
+
+Wix Headless isn't yet available on every account. If the upload option doesn't appear, use a static host instead (below). On Wix, the "Server settings" section below is handled by Wix and can be skipped.
 
 ## Before launch: please confirm
 
-1. **Domain.** Canonical, Open Graph, sitemap and structured-data URLs all use `https://www.midasmen.com/`. If the site lives elsewhere, find and replace that string in `index.html`, `robots.txt` and `sitemap.xml`.
-2. **Structured data facts** (the `application/ld+json` block in `index.html`):
+1. **Domain.** Canonical, Open Graph, sitemap and structured-data URLs all use `https://www.midasmen.com/`. If the site lives elsewhere, find and replace that string in `site/index.html`, `site/robots.txt` and `site/sitemap.xml`.
+2. **Structured data facts** (the `application/ld+json` block in `site/index.html`):
    - `uploadDate` for the YouTube teaser is set to `2026-11-22`. Check it against YouTube Studio.
    - `datePublished` is `2027-03`. Replace it with the exact on-sale date once announced, and add the same date as `<meta property="book:release_date" content="2027-03-DD">`.
    - Add the **publisher**, **number of pages** and **price** once confirmed (`publisher`, `numberOfPages`, and `price` plus `priceCurrency` on each `Offer`). Google's rich results prefer offers with prices.
@@ -31,17 +43,17 @@ After deploying, check with:
 - Facebook Sharing Debugger and LinkedIn Post Inspector (share card)
 - PageSpeed Insights (live performance)
 
-## Server settings
+## Server settings (static hosts other than Wix)
 
-These are the only performance items the page can't handle itself:
+Deploy the `site` folder (on Netlify or Cloudflare, set the publish/output directory to `site`). These are the only performance items the page can't handle itself:
 
-- **Compression:** enable Brotli or gzip for `html`, `css`, `js`, `svg`, `webmanifest` and `xml`. Images, video and fonts are already compressed.
+- **Compression:** enable Brotli or gzip for `html`, `css`, `js`, `svg`, `json` and `xml`. Images, video and fonts are already compressed.
 - **Caching:** `assets/`, `css/` and `js/` can be cached long-term (`Cache-Control: public, max-age=31536000, immutable`) **if** a changed file gets a new name or query string (e.g. `site.css?v=2`). Serve `index.html` with `Cache-Control: no-cache`. Without file renaming, use something shorter, like a day.
 - **Video:** the host must support HTTP range requests (`Accept-Ranges: bytes`). Almost all static hosts and CDNs do by default. Safari on iPhone won't play video without them. (The Claude preview link needed a workaround for this; it isn't needed on a normal host.)
-- **MIME types:** make sure `.avif` → `image/avif`, `.webp` → `image/webp`, `.woff2` → `font/woff2`, `.webm` → `video/webm` and `.webmanifest` → `application/manifest+json`. Modern hosts already do this; older Apache or IIS setups may not.
+- **MIME types:** make sure `.avif` → `image/avif`, `.webp` → `image/webp`, `.woff2` → `font/woff2` and `.webm` → `video/webm`. Modern hosts already do this; older Apache or IIS setups may not.
 - **HTTPS** with HTTP/2 or HTTP/3.
 
-Netlify/Cloudflare Pages example (`_headers` file):
+Netlify/Cloudflare example (save as `site/_headers`; not for Wix, which rejects unknown file types):
 
 ```
 /index.html
@@ -81,10 +93,10 @@ A first visit downloads about 0.5 MB in total, including the background loop, wh
 
 ## Editing
 
-- **Text** is all in `index.html`. If you change the book description, also update the `<meta name="description">`, the Open Graph and Twitter descriptions, and the JSON-LD.
-- **The story section's timing** (when each headline appears and fades) is in `js/site.js`, in the `sync` function. The height of each step is set by `.beat` in `css/site.css`.
-- **Replacing images:** keep the file-name pattern (`name-WIDTH.avif/.webp/.jpg`) and update the `srcset` widths in `index.html`. Story images have this treatment baked in: brightness 70%, contrast 112%, saturation 90%. Apply the same to replacements so they match. The pit-blast background uses 35% desaturation, 45% brightness, 110% contrast and a 1px blur.
-- **The social card** (`assets/img/social-card.jpg`, 1200×630) is a flat image. Regenerate it if the title, date or cover changes.
+- **Text** is all in `site/index.html`. If you change the book description, also update the `<meta name="description">`, the Open Graph and Twitter descriptions, and the JSON-LD.
+- **The story section's timing** (when each headline appears and fades) is in `site/js/site.js`, in the `sync` function. The height of each step is set by `.beat` in `site/css/site.css`.
+- **Replacing images:** keep the file-name pattern (`name-WIDTH.avif/.webp/.jpg`) and update the `srcset` widths in `site/index.html`. Story images have this treatment baked in: brightness 70%, contrast 112%, saturation 90%. Apply the same to replacements so they match. The pit-blast background uses 35% desaturation, 45% brightness, 110% contrast and a 1px blur.
+- **The social card** (`site/assets/img/social-card.jpg`, 1200×630) is a flat image. Regenerate it if the title, date or cover changes.
 
 ## Not included
 
