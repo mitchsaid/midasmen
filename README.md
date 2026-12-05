@@ -14,6 +14,10 @@ site/
   manifest.json, robots.txt, sitemap.xml
 ```
 
+## Preview copy on GitHub Pages
+
+Every change to `main` is published automatically to **https://mitchsaid.github.io/midasmen/** (by `.github/workflows/pages.yml`). This is a preview for checking changes, not the real site. It doesn't affect the Wix upload, which still uses only the `site` folder. Once midasmen.com is live, switch it off under Settings → Pages, or delete the workflow file.
+
 ## Hosting on Wix (Wix Headless)
 
 midasmen.com is already on Wix, so the simplest route is to replace the Wix editor site with this one. The domain, plan and Wix visitor stats stay as they are, and DNS doesn't change.
